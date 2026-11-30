@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b"><meta name="description" content="Terminal leoGoldx — analyse des marchés Deriv">
+<title>leoGoldx</title>
+<link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="leoGoldx"><img src="/icons/icon-192.png" alt=""><span>leoGoldx</span></a>
+  <div class="top-actions"><span class="connection-pill" id="connectionPill"><i></i><span id="accountState">Déconnecté</span></span><a class="connect-link" id="connectionAction" href="/connect">Connexion <span>↗</span></a><button class="logout-button hidden" id="logoutBtn" type="button">Déconnexion</button></div>
+</header>
+<section class="account-strip">
+  <div class="balance-block"><span class="wallet">▣</span><div><small>SOLDE DU COMPTE</small><strong id="balance">—</strong></div></div>
+  <div class="account-meta"><span id="accountIdLabel">Aucun compte sélectionné</span><span class="readonly-tag" id="accountSafety">Trading désactivé</span></div>
+</section>
+<main class="terminal">
+  <section class="chart-card">
+    <nav class="timeframes" id="timeframes" aria-label="Unités de temps">
+      <button data-tf="D1">D1</button><button data-tf="H4">H4</button><button data-tf="H1">H1</button><button data-tf="M30">M30</button><button class="active" data-tf="M15">M15</button><button data-tf="M5">M5</button><button data-tf="M1">M1</button>
+    </nav>
+    <div class="chart-head">
+      <div><span class="gold-bars">◆</span><strong id="symbolName">Marché en attente</strong><small id="symbolCode">—</small></div>
+      <span class="chart-type"><i></i> <span id="feedStatus">Flux en attente</span></span>
+    </div>
+    <div class="chart-wrap"><canvas id="marketChart" aria-label="Graphique des cotations en direct"></canvas><div class="chart-price" id="chartPrice">En attente du flux</div></div>
+  </section>
+
+
+  <section class="global-mini-panel" id="globalResearchPanel" aria-label="Surveillance du Scanner Global">
+    <div class="global-mini-head"><strong>SCANNER GLOBAL</strong><span class="global-mini-pill" id="globalWorkerState">INITIALISATION</span></div>
+    <div class="global-mini-body">
+      <div class="global-mini-radar" id="globalRadar" aria-hidden="true">
+        <span class="global-radar-ring ring-one"></span><span class="global-radar-ring ring-two"></span><span class="global-radar-cross cross-x"></span><span class="global-radar-cross cross-y"></span><span class="global-radar-sweep"></span><span class="global-radar-center">LGX</span><i class="global-radar-dot dot-one"></i><i class="global-radar-dot dot-two"></i><i class="global-radar-dot dot-three"></i>
+      </div>
+      <div class="global-mini-log-wrap">
+        <div class="global-mini-log-title"><span>JOURNAL · LIVE</span><span id="globalWorkerCycle">Cycle —</span></div>
+        <div class="global-mini-log" id="globalWorkerLog" role="log" aria-live="polite"><p>Connexion au service de recherche…</p></div>
+        <div class="global-mini-meta" id="globalWorkerMeta">Historique : vérification…</div>
+      </div>
+    </div>
+  </section>
+  <section class="action-grid" id="scanActions">
+    <button class="action scan" id="scanBtn" disabled><span>⌕</span> SCANNER LES 6 MARCHÉS</button>
+    
+  </section>
+
+  <section class="scanner-panel hidden" id="scannerPanel">
+    <div class="panel-heading"><div><span class="eyebrow">DÉCOUVERTE DERIV</span><h2>Résultats du Scanner</h2></div><span class="count-chip" id="scanCount">0 marché</span></div>
+    <div class="scan-status" id="scanStatus" role="status">En attente du scan.</div>
+    <div class="scan-toolbar"><input id="marketSearch" type="search" placeholder="Rechercher un marché…" aria-label="Rechercher un marché"></div>
+    <div class="market-results" id="marketResults"></div>
+    <div class="scan-rejections" id="scanRejections"></div>
+    <div class="weekend-research hidden" id="weekendResearch" aria-live="polite"></div>
+    <div class="scan-footnote">Le Scanner compare les configurations compatibles et présente les recommandations classées par marché, contrat, stratégie et durée. Tu choisis celle que tu veux dans le rapport. La proposition affichée utilise une mise de référence, jamais ta mise personnelle. Tu définis ta mise ; le BOT contrôle à nouveau la proposition avant tout achat.</div>
+    <div class="selection-summary"><span id="selectionCount">0 marché sélectionné</span><span class="selection-hint">Tu choisis une configuration dans le rapport ; tu confirmes la mise puis commandes le BOT.</span></div>
+    <div class="strategy-disclosure"><strong>Bibliothèque de stratégies Forex · statut RESEARCH ONLY</strong><span>Le Scanner compare sur chaque paire : (1) MTF EMA Pullback + RSI + ATR · (2) Breakout M5 + ATR · (3) Mean Reversion Bollinger + RSI. Chaque stratégie est testée par contrat réellement disponible, avec qualité des données, fenêtres walk-forward successives, drawdown, borne statistique prudente, proposition Deriv fraîche et espérance nette calculée avec le payout courant. Aucun payout historique, spread ou délai non mesuré n’est inventé. Aucun résultat ne garantit un gain futur.</span></div>
+  </section>
+
+  <div class="bot-monitor-overlay hidden" id="botMonitorOverlay" role="dialog" aria-modal="true" aria-labelledby="botTitle">
+    <section class="bot-panel hidden" id="botPanel">
+      <div class="panel-heading"><div><span class="eyebrow">MOTEUR DE SURVEILLANCE</span><h2 id="botTitle">BOT</h2></div><span class="bot-state" id="botState">À l'arrêt</span><button class="bot-monitor-close" id="closeBotMonitor" type="button" aria-label="Fermer la surveillance">×</button></div>
+      <div class="bot-progress" id="botProgress">Le moteur attend une configuration.</div>
+      <div class="bot-stats"><div><small>MARCHÉS</small><strong id="botMarkets">0</strong></div><div><small>COUPLES PAIRE / CONTRAT</small><strong id="botContracts">0</strong></div><div><small>TRADES EXÉCUTÉS</small><strong id="botTradesDone">0</strong></div><div><small>CONTRATS OUVERTS</small><strong id="botOpenCount">0</strong></div><div><small>TEMPS DE SESSION</small><strong id="botElapsed">00:00:00</strong></div></div>
+      <div class="bot-log" id="botLog" aria-live="polite"></div>
+      <p class="safety-note"><strong>Mode recherche / exécution Démo contrôlée :</strong> le BOT recontrôle les données et les conditions propres au marché sélectionné (Forex ou Synthetic). L’exécution est désactivée par défaut ; elle peut être autorisée uniquement en Démo après configuration des limites, validation statistique, proposition Deriv et RiskEngine. Le compte Réel reste verrouillé.</p>
+    </section>
+    <button class="emergency" id="emergencyBtn" type="button"><span>■</span> ARRÊTER LA SESSION / ARRÊT DES NOUVELLES ENTRÉES</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<footer class="bottom-nav" aria-label="Navigation principale">
+  <button class="nav-item active" data-page="home"><span>⌂</span>Accueil</button>
+  <button class="nav-item" data-page="trades"><span>⇄</span>Trades</button>
+  <button class="nav-item" data-page="history"><span>◷</span>Historique</button>
+  <button class="nav-item" data-page="stats"><span>▥</span>Statistiques</button>
+</footer>
+<div class="scanner-overlay hidden" id="scannerOverlay" role="dialog" aria-modal="true" aria-labelledby="radarTitle">
+  <section class="scanner-sheet">
+    <header class="scanner-modal-head"><div><span class="radar-live-dot"></span><span class="eyebrow">LEOGOLDX · RADAR QUANTITATIF</span><h2 id="radarTitle">SCAN EN COURS</h2><small id="radarElapsed">Initialisation · Compte Démo requis pour les propositions</small></div><button class="radar-close" id="closeRadar" type="button" aria-label="Fermer le radar">×</button></header>
+    <div class="radar-progress-head"><span>MARCHÉS ANALYSÉS</span><strong id="radarProgressText">0 / 6</strong></div>
+    <div class="radar-progress-track"><i id="radarProgressBar"></i></div>
+    <div class="radar-stage">
+      <div class="radar-grid"><div class="radar-sweep"></div><div class="radar-center"><span class="radar-candle candle-a"></span><span class="radar-candle candle-b"></span><span class="radar-candle candle-c"></span><small>LGX</small></div>
+        <span class="radar-market forex" data-radar-market="EUR/USD">EUR/USD</span><span class="radar-market forex" data-radar-market="USD/JPY">USD/JPY</span><span class="radar-market forex" data-radar-market="GBP/USD">GBP/USD</span><span class="radar-market synthetic" data-radar-market="Volatility 50">V50</span><span class="radar-market synthetic" data-radar-market="Volatility 100">V100</span><span class="radar-market synthetic" data-radar-market="Step Index">STEP</span>
+      </div>
+    </div>
+    <div class="radar-status-row"><span><i class="status-led green"></i>Flux public</span><span><i class="status-led cyan"></i>Démo</span><span><i class="status-led amber"></i>Recherche</span></div>
+    <section class="radar-journal"><div class="radar-journal-head"><strong>JOURNAL DU SCANNER</strong><span><i class="status-led green"></i> EN DIRECT</span></div><div id="radarLog" class="radar-log" aria-live="polite"><p class="radar-log-line">[--:--:--] Initialisation du scanner…</p></div></section>
+    <div class="radar-footer"><p id="radarScopeNote">Le radar affiche les six marchés de l’univers. Seuls les marchés du moteur validé sont analysés.</p><button class="radar-stop" id="radarStop" type="button">■ ARRÊTER LE SCAN</button></div>
+  </section>
+</div>
+<div class="report-overlay hidden" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <section class="report-sheet"><header class="report-head"><button id="reportBack" type="button" aria-label="Retour">←</button><div><span class="eyebrow">LEOGOLDX · ANALYSE TERMINÉE</span><h2 id="reportTitle">RAPPORT DU SCANNER</h2><small id="reportMeta">Résultats vérifiés · Démo</small></div><button id="closeReport" type="button" aria-label="Fermer">×</button></header>
+    <div class="report-summary"><div class="report-summary-top"><div><strong id="reportWatchCount">0 marché à surveiller</strong><small id="reportAnalyzedCount">0 marché analysé</small></div><span class="report-status-chip" id="reportVerdict">AUCUNE SÉLECTION</span></div><div class="report-bars" id="reportBars"></div><div class="report-legend" id="reportLegend"></div></div>
+    <div class="report-section-title">CONFIGURATIONS DISPONIBLES</div><div id="reportMarkets" class="report-markets"></div>
+    <div class="report-section-title">HISTORIQUE QUANTITATIF GLOBAL</div><section id="globalHistoryPanel" class="report-unavailable"><p id="globalHistorySummary">Chargement des archives quotidiennes, hebdomadaires, mensuelles et annuelles…</p></section>
+    <div class="report-section-title">MARCHÉS NON ANALYSÉS / REFUSÉS</div><div id="reportUnavailable" class="report-unavailable"></div>
+    <section class="user-ticket hidden" id="userTicketPanel" aria-labelledby="ticketHeading">
+      <div class="panel-heading"><div><span class="eyebrow">AUTORISATION UTILISATEUR</span><h3 id="ticketHeading">Mon ticket de session</h3></div><span class="count-chip">1 marché</span></div>
+      <div class="risk-grid ticket-grid">
+        <label>Marché<select id="ticketMarket"></select></label><label>Contrat<select id="ticketContract"></select></label>
+        <label>Durée<select id="ticketDuration"></select></label><label>Stratégie de recherche<select id="ticketStrategy"></select></label>
+      </div>
+      <p id="ticketStakeSummary">Mise personnelle : à définir ci-dessous.</p><p id="ticketStatus" role="status">En attente d’un scan.</p>
+      <p class="ticket-note">Marché, contrat, durée et stratégie sont verrouillés sur la configuration choisie dans le rapport du Scanner. Tu définis la mise et tes limites facultatives, puis tu autorises la session. La sélection ne déclenche aucun achat.</p>
+    </section>
+    <section class="risk-settings" id="riskSettings">
+    <div class="panel-heading"><div><span class="eyebrow">PROTECTION DU BOT</span><h2>Configuration du Bot</h2></div><span class="count-chip">Démo uniquement</span></div>
+    <div class="risk-grid">
+      <label>Mise par trade (<span id="riskCurrency">devise du compte</span>)<input id="riskStake" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="À définir"></label>
+      <label>Perte maximale / jour (facultatif)<input id="riskDailyLoss" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Sans limite configurée"></label>
+      <label>Drawdown maximal / session (facultatif)<input id="riskDrawdown" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Sans limite configurée"></label>
+      <label>Nombre maximal de trades / jour (facultatif)<input id="riskDailyTrades" type="number" min="1" step="1" inputmode="numeric" placeholder="Sans limite configurée"></label>
+      <label>Contrats par session (1 contrat, puis arrêt)<input id="riskSessionTrades" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" readonly></label>
+      <label>Durée maximale / session (minutes)<input id="riskSessionDuration" type="number" min="1" max="1440" step="1" value="" inputmode="numeric" placeholder="Aucune limite de temps"></label>
+      <label>Expiration du ticket (minutes)<input id="riskTicketTtl" type="number" min="1" max="180" step="1" value="30" inputmode="numeric"></label>
+      <label>Âge maximal de proposition (secondes)<input id="riskQuoteAge" type="number" min="1" max="30" step="1" value="5" inputmode="numeric"></label>
+      <label>Tolérance de prix (%)<input id="riskPriceTolerance" type="number" min="0" max="5" step="0.1" value="1" inputmode="decimal"></label>
+    </div>
+    <label class="demo-toggle"><input id="enableDemoTrading" type="checkbox" disabled> Autoriser les achats du BOT sur le compte Démo uniquement</label>
+    <p>La mise reste ta décision. Pendant la phase de construction, les plafonds quotidiens de pertes, trades et drawdown sont facultatifs. Chaque ticket autorise 3 trades par défaut, puis le Bot s’arrête et attend un nouveau scan manuel. Les protections techniques, le compte Démo uniquement, une position à la fois et l’interdiction de Martingale restent actifs.</p>
+    <button id="acknowledgePortfolioBtn" class="secondary wide hidden" type="button">J’ai vérifié le portefeuille Deriv</button>
+  </section>
+    <button class="action trade wide" id="tradeBtn" disabled><span>▶</span> LANCER LE BOT (DÉMO)</button><div id="reportExportActions" class="export-actions"><button type="button" data-export-scan="json">EXPORTER RAPPORT JSON</button><button type="button" data-export-scan="csv">EXPORTER RAPPORT CSV</button></div>
+    <p class="report-disclaimer">Conditions observées pendant le scan, pas une prévision de gain. Les métriques affichées proviennent des données et propositions effectivement reçues. Une configuration refusée reste non sélectionnable.</p>
+    <button class="report-return" id="reportReturn" type="button">← RETOUR AU TERMINAL</button>
+  </section>
+</div>
+<div class="page-overlay hidden" id="pageOverlay"><section class="page-sheet" role="dialog" aria-modal="true" aria-labelledby="pageTitle"><button class="sheet-close" id="closePage" aria-label="Fermer">✕</button><span class="eyebrow">LEOGOLDX · ESPACE COMPTE</span><h2 id="pageTitle">Trades ouverts</h2><p id="pageMessage">Aucun trade actif. L'exécution réelle n'est pas encore activée.</p><div class="modal-detail" id="pageDetails"></div><div class="modal-note" id="pageNote">Les données affichées proviennent du compte connecté ou sont signalées comme indisponibles.</div></section></div>
+<script type="module" src="/app.js"></script>
+</body></html>

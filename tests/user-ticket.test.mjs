@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {buildUserTicketOptions,resolveUserTicketCandidate} from '../public/user-ticket.js';
+const market={exchange_is_open:true,availableDirectionalContracts:[{contract_type:'CALL'},{contract_type:'PUT'},{contract_type:'HIGHER'}],strategyCandidates:[{id:'A',name:'A',contractType:'CALL',durationMinutes:1,direction:'RISE'},{id:'B',name:'B',contractType:'PUT',durationMinutes:5,direction:'FALL'},{id:'C',contractType:'HIGHER',durationMinutes:5},{id:'D',contractType:'CALL',durationMinutes:7}]};
+test('ticket exposes only scan candidates intersected with whitelist and contracts_for',()=>{assert.deepEqual(buildUserTicketOptions(market).map(x=>[x.contractType,x.durationMinutes]),[['CALL',1],['PUT',5]]);});
+test('ticket resolution refuses indices not present in the intersection',()=>{assert.equal(resolveUserTicketCandidate(market,0).name,'A');assert.equal(resolveUserTicketCandidate(market,2),null);});
+test('closed or incomplete market yields no ticket choices',()=>{assert.equal(buildUserTicketOptions({...market,exchange_is_open:false}).length,0);assert.equal(buildUserTicketOptions({...market,availableDirectionalContracts:[]}).length,0);});

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090b">
+<title>Connexion · leoGoldx</title><link rel="stylesheet" href="/style.css">
+<style>
+body{min-height:100vh}.connect-page{max-width:560px;margin:22px auto;padding:0 16px}.back{color:var(--gold2);text-decoration:none;font-size:13px}.connect-panel{margin-top:18px;padding:22px;border:1px solid #4a4026;border-radius:20px;background:linear-gradient(145deg,#171a20,#0b0d10);box-shadow:0 12px 32px #0008}.connect-panel h1{font-size:23px;margin:8px 0 12px}.connect-panel p{color:var(--muted);font-size:13px;line-height:1.65}.connect-panel label{display:block;color:var(--muted);font-size:11px;margin:20px 0 7px}.connect-panel select{width:100%;padding:14px;background:#090b0e;border:1px solid #4a505b;color:#fff;border-radius:10px}.wide{width:100%;margin-top:12px;min-height:48px}.secondary{background:#151920;border:1px solid #414753;color:var(--gold2);border-radius:10px;padding:13px;width:100%;font-weight:700}.return{display:block;text-align:center;margin-top:18px;color:var(--gold2);text-decoration:none;font-weight:700}.state-line{font-size:12px;color:var(--muted);padding:14px 12px;min-height:52px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0e13;border:1px solid #343b46;border-radius:10px;margin-top:12px}.state-line[data-state="success"]{color:#00d58a}.state-line[data-state="error"],.state-line[data-state="warning"]{color:#ff777d}.notice{margin-top:13px;padding:12px;border-radius:10px;background:#11151b;border:1px solid #343b46;color:#c7ccd4;font-size:12px;line-height:1.55}.phase-note{margin-top:14px;padding:12px;border-left:3px solid var(--gold);background:#211b0c;color:#e9dba9;font-size:12px;line-height:1.55}.steps{display:grid;gap:9px;margin:17px 0}.step{display:flex;gap:10px;align-items:flex-start;color:#cbd0d8;font-size:12px;line-height:1.5}.step b{display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:50%;background:#33280e;color:var(--gold2)}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><img src="/icons/icon-192.png" alt=""><span>leoGoldx</span></a><span class="account-state">Connexion Deriv</span></header>
+<main class="connect-page">
+<a class="back" href="/">← Retour au terminal</a>
+<section class="connect-panel">
+<h1>Connexion sécurisée à Deriv</h1>
+<p>Connecte ton compte depuis la page officielle Deriv. Tu peux connecter un compte Démo ou Réel. Le compte Démo est proposé en premier pour les tests.</p><div class="notice"><strong>Application OAuth configurée :</strong> leoGoldx utilise le client ID de ton application « LeoGoldxanalyser » et l’URL de retour <code>http://localhost:4173/callback</code>. Les autorisations demandées sont <code>trade</code> et <code>account_manage</code>, conformément aux permissions activées dans ton tableau de bord.</div>
+<div class="notice" id="connectionDiagnostics" aria-live="polite">Diagnostic du serveur local en cours…</div>
+<div class="steps"><div class="step"><b>1</b><span>Autorise leoGoldx sur le site officiel Deriv.</span></div><div class="step"><b>2</b><span>Choisis le compte Démo ou Réel que tu souhaites utiliser.</span></div><div class="step"><b>3</b><span>Valide le WebSocket et vérifie que Deriv renvoie le solde du compte sélectionné.</span></div></div>
+<button class="goldbtn wide" id="oauthBtn" type="button">Se connecter avec Deriv ↗</button>
+<label for="accounts">Compte de trading</label>
+<select id="accounts" disabled><option value="">Connecte ton compte Deriv d’abord</option></select>
+<div class="notice" id="accountNotice">Le compte Démo sera proposé en premier lorsqu’il est disponible.</div>
+<button class="secondary wide" id="chooseBtn" type="button" disabled>Utiliser ce compte</button>
+<button class="secondary wide" id="testBtn" type="button" disabled>Valider la connexion du compte</button>
+<div class="state-line" id="message" role="status" aria-live="polite">En attente de connexion.</div>
+<div class="phase-note"><strong>Protection de cette version :</strong> le compte Réel peut être connecté et son solde consulté, mais le trading réel reste verrouillé. Le moteur Forex est en phase de développement et d’essais. L’exécution Réelle reste verrouillée ; les essais d’ordres, lorsqu’ils seront activés, seront réservés au compte Démo.</div>
+<a class="return" id="returnLink" href="/">Retourner au terminal →</a>
+</section>
+</main>
+<script src="/connect.js"></script>
+</body></html>

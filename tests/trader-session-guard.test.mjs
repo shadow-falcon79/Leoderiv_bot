@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluateTraderSessionGuard, DEFAULT_MAX_TRADES_PER_SESSION, DEFAULT_MAX_SESSION_DURATION_MINUTES } from '../public/trader-session-guard.js';
+const base={startedAt:1000,now:2000,trades:0,maxTrades:DEFAULT_MAX_TRADES_PER_SESSION,maxDurationMs:DEFAULT_MAX_SESSION_DURATION_MINUTES==null?null:DEFAULT_MAX_SESSION_DURATION_MINUTES*60000,loss:0,maxLoss:null,drawdown:0,maxDrawdown:null,uncertain:false,marketOpen:true};
+test('une session est autorisée sans plafonds financiers facultatifs',()=>assert.equal(evaluateTraderSessionGuard(base).stopped,false));
+test('une session est limitée à un contrat réglé par défaut et accepte une limite utilisateur explicite',()=>{assert.equal(DEFAULT_MAX_TRADES_PER_SESSION,1);assert.equal(evaluateTraderSessionGuard({...base,trades:0}).stopped,false);assert.equal(evaluateTraderSessionGuard({...base,trades:1}).code,'SESSION_TRADE_LIMIT');assert.equal(evaluateTraderSessionGuard({...base,maxTrades:4,trades:3}).stopped,false);});
+test('une durée de session non configurée ne bloque pas les tests',()=>assert.equal(evaluateTraderSessionGuard({...base,now:base.startedAt+86400000}).stopped,false));
+test('une durée configurée reste respectée',()=>assert.equal(evaluateTraderSessionGuard({...base,maxDurationMs:60000,now:base.startedAt+60000}).code,'SESSION_DURATION_LIMIT'));
+test('une session s’arrête si marché fermé ou statut inconnu',()=>assert.equal(evaluateTraderSessionGuard({...base,marketOpen:false}).code,'MARKET_NOT_OPEN'));
+test('une session s’arrête si comptabilité incertaine ou limite financière explicitement configurée atteinte',()=>{assert.equal(evaluateTraderSessionGuard({...base,uncertain:true}).code,'ACCOUNTING_UNCERTAIN');assert.equal(evaluateTraderSessionGuard({...base,maxLoss:10,loss:10}).code,'DAILY_LOSS_LIMIT');assert.equal(evaluateTraderSessionGuard({...base,maxDrawdown:10,drawdown:10}).code,'SESSION_DRAWDOWN_LIMIT');});

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runSyntheticTickResearch } from '../public/synthetic-research.js';
+let q=100; const rising=Array.from({length:1000},(_,i)=>{q+=.001+(i%100)*.0005;return {epoch:1000+i,quote:q};});
+test('refuse un historique trop court',()=>assert.equal(runSyntheticTickResearch(rising.slice(0,80),{strategyId:'SYN_TICK_MOMENTUM_V1',marketKind:'VOLATILITY'}).status,'INSUFFICIENT_DATA'));
+test('refuse les ticks dupliqués ou désordonnés',()=>{const bad=[...rising];bad[200]={...bad[200],epoch:bad[199].epoch};assert.equal(runSyntheticTickResearch(bad,{strategyId:'SYN_TICK_MOMENTUM_V1',marketKind:'VOLATILITY'}).status,'INSUFFICIENT_DATA');});
+test('refuse une stratégie non compatible',()=>assert.equal(runSyntheticTickResearch(rising,{strategyId:'SYN_STEP_RUN_STRUCTURE_V1',marketKind:'VOLATILITY'}).status,'INVALID_CONFIGURATION'));
+test('sépare les décisions TRAIN et TEST dans le temps',()=>{const r=runSyntheticTickResearch(rising,{strategyId:'SYN_TICK_MOMENTUM_V1',marketKind:'VOLATILITY',minimumTrainSignals:1,minimumTestSignals:1});assert.ok(r.splitEpoch);assert.ok(r.train.signals>0);assert.ok(r.test.signals>0);assert.equal(r.executionAuthorized,false);});
+test('n’invente aucun résultat USD ou payout',()=>{const r=runSyntheticTickResearch(rising,{strategyId:'SYN_TICK_MOMENTUM_V1',marketKind:'VOLATILITY',minimumTrainSignals:1,minimumTestSignals:1});assert.equal('netUsd' in r.test,false);assert.ok(r.limitations.some(x=>x.includes('payout')));});
+test('horizon invalide refusé',()=>assert.equal(runSyntheticTickResearch(rising,{strategyId:'SYN_TICK_MOMENTUM_V1',marketKind:'VOLATILITY',horizonTicks:0}).status,'INVALID_CONFIGURATION'));

@@ -1,0 +1,14 @@
+{
+  "name": "leogoldx-quantitative-terminal",
+  "version": "1.9.30-quantitative-validation-strengthening",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && for f in lib/*.mjs public/*.js; do node --check \"$f\" || exit 1; done && node --test tests/*.test.mjs",
+    "start:termux": "bash start-termux.sh"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SYNTHETIC_STRATEGIES, evaluateSyntheticTickStrategy } from '../public/synthetic-strategies.js';
+const ticks=Array.from({length:100},(_,i)=>({epoch:1000+i,quote:100+i*.1+(i%3)*.01}));
+test('bibliothèque synthétique séparée avec prototypes V1 et V2',()=>{assert.equal(SYNTHETIC_STRATEGIES.length,6);assert.ok(SYNTHETIC_STRATEGIES.filter(x=>x.generation==='V2').length>=3);});
+test('refuse les historiques ticks insuffisants',()=>assert.equal(evaluateSyntheticTickStrategy(SYNTHETIC_STRATEGIES[0].id,ticks.slice(0,20),'VOLATILITY').status,'NO_SIGNAL'));
+test('refuse un marché inconnu ou une stratégie incompatible',()=>assert.equal(evaluateSyntheticTickStrategy('SYN_STEP_RUN_STRUCTURE_V1',ticks,'VOLATILITY').status,'NO_SIGNAL'));
+test('n’utilise que des ticks strictement ordonnés',()=>{const bad=[...ticks];bad[40]={...bad[40],epoch:bad[39].epoch};assert.equal(evaluateSyntheticTickStrategy(SYNTHETIC_STRATEGIES[0].id,bad,'VOLATILITY').status,'NO_SIGNAL');});
+test('les stratégies V2 restent des candidates de recherche et jamais des ordres',()=>{for(const s of SYNTHETIC_STRATEGIES.filter(x=>x.generation==='V2')){const r=evaluateSyntheticTickStrategy(s.id,ticks,s.markets[0]);assert.ok(['NO_SIGNAL','RESEARCH_CANDIDATE'].includes(r.status));assert.notEqual(r.executionAuthorized,true);}});
+test('les stratégies synthétiques ne déclarent jamais un signal tradable',()=>{const result=evaluateSyntheticTickStrategy(SYNTHETIC_STRATEGIES[0].id,ticks,'VOLATILITY');assert.notEqual(result.status,'CANDIDATE_SIGNAL');});
